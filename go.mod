@@ -6,14 +6,14 @@ require (
 	github.com/duynhlab/pkg/authmw v0.38.0
 	github.com/duynhlab/pkg/dbx v0.40.1
 	github.com/duynhlab/pkg/flagx v0.37.0
-	github.com/duynhlab/pkg/grpcx v0.38.0
-	github.com/duynhlab/pkg/httpmw v0.4.0
+	github.com/duynhlab/pkg/grpcx v0.39.0
+	github.com/duynhlab/pkg/httpmw v0.5.0
 	github.com/duynhlab/pkg/httpx v0.38.0
 	github.com/duynhlab/pkg/logger/slogx v0.4.0
 	github.com/duynhlab/pkg/migratex v0.39.0
 	github.com/duynhlab/pkg/obsx v0.49.0
 	github.com/duynhlab/pkg/proto v0.38.0
-	github.com/duynhlab/pkg/temporalx v0.45.0
+	github.com/duynhlab/pkg/temporalx v0.46.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/joho/godotenv v1.5.1

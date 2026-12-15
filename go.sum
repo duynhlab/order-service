@@ -56,10 +56,10 @@ github.com/duynhlab/pkg/dbx v0.40.1 h1:xKEukAmrTJRaUCXr2YPDCu6foyDA/CjnInWg65YpU
 github.com/duynhlab/pkg/dbx v0.40.1/go.mod h1:vixxB5HoXUxO3hi15uL/BtMzF3Cfi8/bAiPuX40YrZk=
 github.com/duynhlab/pkg/flagx v0.37.0 h1:EU1xjxD8tmw7LDx1Qae2yCOPj3EekfLsU5eLiTREnFY=
 github.com/duynhlab/pkg/flagx v0.37.0/go.mod h1:KDu+FNvQgQw1J0RMmN9IeEk/D+Vr8oWFrJVviqjQE1U=
-github.com/duynhlab/pkg/grpcx v0.38.0 h1:M5c/LiPmMAvo4HGxDZ9ZoaNCSjiRa0xpjGdXm0Loni0=
-github.com/duynhlab/pkg/grpcx v0.38.0/go.mod h1:QWIROQ6eg+xw8+8ouREjpeVBGbC3pwaxiPAnHafrz9k=
-github.com/duynhlab/pkg/httpmw v0.4.0 h1:eQRGOJqFf2EtaOkV5EC59JM3+rUt8xRTCWAxxONAsDU=
-github.com/duynhlab/pkg/httpmw v0.4.0/go.mod h1:a68cAq+KGakPQUYOaHQfE2EYOFOGwVoYG/bAan+YQ5I=
+github.com/duynhlab/pkg/grpcx v0.39.0 h1:kpKX8/tifKGpri9wPeafv4H3Dq9bwfugh/9EUkmvFz0=
+github.com/duynhlab/pkg/grpcx v0.39.0/go.mod h1:QWIROQ6eg+xw8+8ouREjpeVBGbC3pwaxiPAnHafrz9k=
+github.com/duynhlab/pkg/httpmw v0.5.0 h1:QTLAuS9Mc66Ohw4qFLGO3oj31Zcx6PnwaNh2iniWqF8=
+github.com/duynhlab/pkg/httpmw v0.5.0/go.mod h1:B4Eqc84nqYV+GUTec189dIwNw/4ZAAZmonKdE+uNbak=
 github.com/duynhlab/pkg/httpx v0.38.0 h1:0hc7NBm6Rxpq5lLywaANUwPDL9M9b3qpvGTzlsfOI7Y=
 github.com/duynhlab/pkg/httpx v0.38.0/go.mod h1:Rjhq+qEQDye4hyNVvWQcH2flvDLRpMQ7nuAa9lX/Kl0=
 github.com/duynhlab/pkg/logger/slogx v0.4.0 h1:9pAdFg9N0hDd+OQocIc41RZ6Nr2SjDpSgvJba0DOjHs=
@@ -70,8 +70,8 @@ github.com/duynhlab/pkg/obsx v0.49.0 h1:1KTnYAmPLotK23E9oUpFng6Ln8mr1f01HrdwbWS9
 github.com/duynhlab/pkg/obsx v0.49.0/go.mod h1:zNKgEMxv7YsSJbzGpGBZOlN/b+kncxt95gwj6nPf4W4=
 github.com/duynhlab/pkg/proto v0.38.0 h1:CEbeYQQDKovMRCFxkI57TM+bE1+jCAtNasQNoOX5Lig=
 github.com/duynhlab/pkg/proto v0.38.0/go.mod h1:NTmH7/zjcBDHWVROmDK3YxzKDhTBDrMvVinUrqp8Gio=
-github.com/duynhlab/pkg/temporalx v0.45.0 h1:zMA7tHckwsppuvFvP2bG05/7CNmK/ucuQGVY9r2qVhE=
-github.com/duynhlab/pkg/temporalx v0.45.0/go.mod h1:ZiWIE3tKQOu4uedyLf88RRXf0e+lG69uahPO/xr2gm0=
+github.com/duynhlab/pkg/temporalx v0.46.0 h1:kYMHFehPy7jMAZBDgyezXxIC7V8gvXitPXfg+1CRcrs=
+github.com/duynhlab/pkg/temporalx v0.46.0/go.mod h1:ZiWIE3tKQOu4uedyLf88RRXf0e+lG69uahPO/xr2gm0=
 github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/qyY=
 github.com/ebitengine/purego v0.10.1/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
 github.com/exaring/otelpgx v0.11.1 h1:pE79fIg/qh/Lpu00kvswFC5dKfqyJJhMJ4Y4N3w5Lj4=
