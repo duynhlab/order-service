@@ -1,6 +1,6 @@
 module github.com/duynhlab/order-service
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/duynhlab/pkg/authmw v0.38.0
