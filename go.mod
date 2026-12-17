@@ -25,7 +25,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0
 	go.temporal.io/api v1.64.6
 	go.temporal.io/sdk v1.50.0
-	google.golang.org/grpc v1.84.0
+	google.golang.org/grpc v1.86.0
 )
 
 require (
