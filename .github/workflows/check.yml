@@ -9,6 +9,11 @@ permissions:
   pull-requests: read
   security-events: write
 
+# A newer push to the same PR makes this run obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pr-checks:
     uses: duynhlab/gha-workflows/.github/workflows/pr-checks.yml@8862a21c7de9207ce7a60f38235e018f27c6a421 # main
