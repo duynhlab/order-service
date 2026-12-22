@@ -23,15 +23,28 @@ belong to [duynhlab/homelab](https://github.com/duynhlab/homelab).
 
 ## Contribution workflow
 
-- Never commit or push to `main`. Branch first, then open a PR.
-- Branch names use conventional prefixes: `feat/`, `fix/`, `docs/`, `chore/`,
-  `refactor/`, `test/`.
-- Commit subjects: imperative mood, capitalised, ≤ 50 characters, no trailing
-  period. Add a body wrapped at 72 characters when the change is non-trivial.
-- Do not add attribution trailers (`Signed-off-by`, `Co-authored-by`,
-  `Generated-by`, etc.), GitHub issue references, or `@`-mentions in commit
-  messages. Put issue links in the PR description.
-- One logical change per PR. PRs are squash-merged and CI must be green.
+- **Integrate on `dev`.** Branch from `dev`, open the PR into `dev`, and
+  squash-merge it once CI is green. `main` only takes release promotions
+  ([branching and release](https://github.com/duynhlab/homelab/blob/main/docs/platform/ci-cd/branching-and-release.md)).
+  Never push to `dev` or `main` directly.
+- **One logical change per PR.** Branch names are `<type>/<short-desc>`
+  with a prefix CI accepts: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`,
+  `perf/`, `test/`, `ci/`, `build/`.
+- **Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)**
+  with the `@commitlint/config-conventional` types: `build`, `chore`, `ci`,
+  `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+  The header is `type(scope): description`: an optional scope, a lower-case
+  imperative description, no trailing period, at most 72 characters. Mark a
+  breaking change with `!` after the type or scope. The body explains what
+  and why, wrapped at 72 characters.
+- **Author every commit** as
+  `duynhne <108656040+duynhne@users.noreply.github.com>` (pass `--author`;
+  agent machines default to the bot) and end the message with exactly one
+  trailer, `Co-Authored-By: duynhbot <bot@duynh.me>`. No other attribution
+  trailer, issue reference or `@`-mention goes in a commit; put issue links
+  in the PR description.
+- Agents with the [duynhlab plugin](https://github.com/duynhlab/skills)
+  follow its `git-pr` skill and Ship runbook for the rest.
 
 ## Build, test, lint
 
@@ -45,8 +58,10 @@ go test -tags=integration ./internal/core/repository/...   # needs Docker (testc
 golangci-lint run
 ```
 
-Sonar new-code coverage must be ≥80%; `**/cmd/**`, `**/db/migrations/**` and
-`**/core/repository/**` are excluded, everything else counts.
+Sonar new-code coverage must be ≥80%. The shared Sonar workflow excludes
+`**/cmd/**`, `**/internal/core/database.go`, `**/db/migrations/**` and mocks;
+repository code counts, through the integration tests' coverage that CI merges
+into the report, so a new repository method needs an integration test.
 
 Local development against an unreleased `pkg`: `pkg` is one module per package,
 so its root has no `go.mod` and a single `replace github.com/duynhlab/pkg` can no
