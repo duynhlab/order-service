@@ -1,54 +1,31 @@
 # AGENTS.md
 
-Agent-focused guide for `order-service`. Keep changes minimal, verified against
-the code, and consistent with existing patterns.
+`order-service` owns orders and the saga that fulfils them: it is the only
+writer of the order database and the orchestrator of the fulfilment workflow.
+Money, stock, shipments, notifications and the cart belong to other services,
+reached over gRPC. This file holds what is true of this repository; the shared
+Go rules live in the [duynhlab plugin](https://github.com/duynhlab/skills)
+(`go-*` skills).
 
-## Authority and scope
+## Contract
 
-This repository implements the service. It does **not** define the contract.
-
-- **Canonical contract:** [`homelab/docs/api/order.md`](https://github.com/duynhlab/homelab/blob/main/docs/api/order.md)
-- **Shared API rules:** [`homelab/docs/api/api.md`](https://github.com/duynhlab/homelab/blob/main/docs/api/api.md)
-
-Implement against those files. When this repository and the contract disagree,
-**stop and classify the mismatch** using
-[Resolving a mismatch](https://github.com/duynhlab/homelab/blob/main/docs/api/README.md#resolving-a-mismatch)
-before changing either side. One class — an implementation that violates the
-intended contract — **blocks the release tag**. This service holds money and
-stock in flight, so that rule is the cheap half of the cost.
-
-No route, RPC, payload or error inventory belongs in this file. Manifests,
-gateway routing, NetworkPolicy, database topology and platform observability
-belong to [duynhlab/homelab](https://github.com/duynhlab/homelab).
-
-## Contribution workflow
-
-- **Integrate on `dev`.** Branch from `dev`, open the PR into `dev`, and
-  squash-merge it once CI is green. `main` only takes release promotions
-  ([branching and release](https://github.com/duynhlab/homelab/blob/main/docs/platform/ci-cd/branching-and-release.md)).
-  Never push to `dev` or `main` directly.
-- **One logical change per PR.** Branch names are `<type>/<short-desc>`
-  with a prefix CI accepts: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`,
-  `perf/`, `test/`, `ci/`, `build/`.
-- **Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)**
-  with the `@commitlint/config-conventional` types: `build`, `chore`, `ci`,
-  `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
-  The header is `type(scope): description`: an optional scope, a lower-case
-  imperative description, no trailing period, at most 72 characters. Mark a
-  breaking change with `!` after the type or scope. The body explains what
-  and why, wrapped at 72 characters.
-- **Author every commit** as
-  `duynhne <108656040+duynhne@users.noreply.github.com>` (pass `--author`;
-  agent machines default to the bot) and end the message with exactly one
-  trailer, `Co-Authored-By: duynhbot <bot@duynh.me>`. No other attribution
-  trailer, issue reference or `@`-mention goes in a commit; put issue links
-  in the PR description.
-- Agents with the [duynhlab plugin](https://github.com/duynhlab/skills)
-  follow its `git-pr` skill and Ship runbook for the rest.
+- **Canonical contract:** [`homelab/docs/api/order.md`](https://github.com/duynhlab/homelab/blob/main/docs/api/order.md);
+  shared rules in [`api.md`](https://github.com/duynhlab/homelab/blob/main/docs/api/api.md).
+- This repository implements the contract and does not define it. When the two
+  disagree, classify the mismatch with
+  [Resolving a mismatch](https://github.com/duynhlab/homelab/blob/main/docs/api/README.md#resolving-a-mismatch)
+  before changing either side. An implementation that violates the intended
+  contract blocks the release tag; this service holds money and stock in
+  flight.
+- The contract and this code change together, in one change set or a PR pair;
+  designed but undeployed behaviour is marked `Planned` in the contract.
+- No route, RPC, payload or error inventory belongs here. Manifests, gateway
+  routing, NetworkPolicy and database topology live in
+  [homelab](https://github.com/duynhlab/homelab).
 
 ## Build, test, lint
 
-These are the commands CI runs, so a green local run means a green pipeline.
+CI runs these; a green local run means a green pipeline.
 
 ```bash
 go build ./...
@@ -60,34 +37,24 @@ golangci-lint run
 
 Sonar new-code coverage must be ≥80%. The shared Sonar workflow excludes
 `**/cmd/**`, `**/internal/core/database.go`, `**/db/migrations/**` and mocks;
-repository code counts, through the integration tests' coverage that CI merges
-into the report, so a new repository method needs an integration test.
+repository code counts through the merged integration coverage, so a new
+repository method needs an integration test.
 
-Local development against an unreleased `pkg`: `pkg` is one module per package,
-so its root has no `go.mod` and a single `replace github.com/duynhlab/pkg` can no
-longer resolve. Use one commented `replace` line per module — the trailer in
-`go.mod` shows the shape, and
-[`docs/api/pkg.md`](https://github.com/duynhlab/homelab/blob/main/docs/api/pkg.md)
-explains why.
+To build against an unreleased `pkg`, add one commented `replace` line per
+`pkg` module, as the trailer in `go.mod` shows.
 
-## Architecture boundaries
+## Architecture
 
-**3-layer, dependencies flow one way only: transport → logic → core** — plus a
-saga layer that is neither.
-
-- **Transport** — `internal/web/v1/` (HTTP, plus the east-west client adapters)
-  and `internal/grpc/v1/` (the creation RPC). Cross-service entry is **gRPC**,
-  not HTTP.
-- **Logic** — `internal/logic/v1/`.
-- **Core** — `internal/core/` owns the domain, including the status FSM, and the
-  Postgres repositories.
-- **Saga** — `internal/saga/` holds workflow and activity code, with
-  `internal/fulfillment/`, `internal/cancellation/`, `internal/reconcile/` and
-  `internal/sweeploop/` around it. Workflow code has different rules from
-  everything else; see the versioning invariant below.
+Three layers, dependencies one way: transport (`internal/web/v1/` HTTP and the
+east-west client adapters, `internal/grpc/v1/` the creation RPC) → logic
+(`internal/logic/v1/`) → core (`internal/core/`: the domain, the status FSM and
+the Postgres repositories). The saga layer (`internal/saga/` with
+`internal/fulfillment/`, `internal/cancellation/`, `internal/reconcile/` and
+`internal/sweeploop/`) is neither, and workflow code has its own rules (see
+the versioning invariant).
 
 One binary, four modes: serve (no argument), `worker`, `migrate`, `seed`. The
-worker serves probes only — no HTTP API, no gRPC server.
+worker serves probes only.
 
 ## Invariants
 
@@ -184,30 +151,38 @@ an order cannot be charged twice.
 
 ## Gotchas
 
-- Kyverno admission rejects a workload image tagged `:latest` or unpinned. The
-  published image is `ghcr.io/duynhlab/order-service/order-service:<tag>` — the
-  repository path repeats, and the tag carries no `v` prefix. The worker is the
-  same image under the `worker` argument, deployed once per build id.
-- Metrics leave over OTLP. There is no `/metrics` endpoint and nothing scrapes
-  this service.
-- The one surviving REST call to another service is the **tokenless** internal
-  cart clear, deliberately tokenless so no bearer token lands in workflow
-  history.
-- `user_id` is the OIDC token subject: an opaque string, never an integer
-  (ADR-042). The gRPC guard bounds its length; the saga passes it verbatim into
-  notify and authorize. `isInt32` survives for product ids only — do not
-  re-point it at a subject, and do not parse one anywhere.
-- Dial failure behaviour differs by mode: on the serve path some clients
-  soft-fail and the enrichment degrades; on the worker path every dependency is
-  fatal, because a saga cannot compensate with a client it does not have.
+- The one REST call to another service left is the **tokenless** internal cart
+  clear, tokenless so no bearer token lands in workflow history.
+- `user_id` is the OIDC token subject, an opaque string (ADR-042). The gRPC
+  guard bounds its length and the saga passes it verbatim. `isInt32` survives
+  for product ids only; never point it at a subject.
+- Dial failures differ by mode: on serve some clients soft-fail and enrichment
+  degrades; on the worker every dependency is fatal, because a saga cannot
+  compensate with a client it does not have.
+- The worker is the service image under the `worker` argument, deployed once
+  per build id.
 
-## API change synchronization
+## Contribution workflow
 
-An API change is not done when the code compiles.
-
-- The contract in homelab and this repository move **together** — same change,
-  and either the same PR pair or an immediate follow-up.
-- Behaviour that is designed but not deployed is marked **`Planned`** in the
-  contract; it is never described as current.
-- A material mismatch between the contract and this implementation **blocks the
-  release tag** until it is reconciled or explicitly accepted.
+- **Integrate on `dev`.** Branch from `dev`, open the PR into `dev`, and
+  squash-merge it once CI is green. `main` only takes release promotions
+  ([branching and release](https://github.com/duynhlab/homelab/blob/main/docs/platform/ci-cd/branching-and-release.md)).
+  Never push to `dev` or `main` directly.
+- **One logical change per PR.** Branch names are `<type>/<short-desc>`
+  with a prefix CI accepts: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`,
+  `perf/`, `test/`, `ci/`, `build/`.
+- **Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)**
+  with the `@commitlint/config-conventional` types: `build`, `chore`, `ci`,
+  `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+  The header is `type(scope): description`: an optional scope, a lower-case
+  imperative description, no trailing period, at most 72 characters. Mark a
+  breaking change with `!` after the type or scope. The body explains what
+  and why, wrapped at 72 characters.
+- **Author every commit** as
+  `duynhne <108656040+duynhne@users.noreply.github.com>` (pass `--author`;
+  agent machines default to the bot) and end the message with exactly one
+  trailer, `Co-Authored-By: duynhbot <bot@duynh.me>`. No other attribution
+  trailer, issue reference or `@`-mention goes in a commit; put issue links
+  in the PR description.
+- Agents with the [duynhlab plugin](https://github.com/duynhlab/skills)
+  follow its `git-pr` skill and Ship runbook for the rest.
