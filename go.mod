@@ -14,7 +14,7 @@ require (
 	github.com/duynhlab/pkg/obsx v0.49.0
 	github.com/duynhlab/pkg/proto v0.38.0
 	github.com/duynhlab/pkg/temporalx v0.46.0
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/joho/godotenv v1.5.1
 	github.com/stretchr/testify v1.12.1
